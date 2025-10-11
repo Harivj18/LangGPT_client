@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useState } from "react";
 
 export interface Message {
+  id: string;
   role: "user" | "assistant";
   type: "text" | "file";
   content: string;
@@ -26,7 +27,6 @@ const ChatMessage = ({ message }: ChatMessageProps) => {
 
   const MAX_LENGTH = 500;
 
-  // Detect URLs in text and render clickable links
   const renderTextWithLinks = (text: string) => {
     const urlRegex = /(https?:\/\/[^\s]+)/g;
     const parts = text.split(urlRegex);
@@ -49,9 +49,21 @@ const ChatMessage = ({ message }: ChatMessageProps) => {
     });
   };
 
+  const renderTypingIndicator = () => (
+    <div className="flex gap-1">
+      <span className="w-2 h-2 bg-gray-500 rounded-full animate-bounce animation-delay-0"></span>
+      <span className="w-2 h-2 bg-gray-500 rounded-full animate-bounce animation-delay-200"></span>
+      <span className="w-2 h-2 bg-gray-500 rounded-full animate-bounce animation-delay-400"></span>
+    </div>
+  );
+
   const renderContent = () => {
+    if (!message) return <div className="text-foreground">Error: Invalid message</div>;
+
     if (message.type === "text") {
       const content = message.content || "No content available";
+
+      if (content === "…") return renderTypingIndicator(); // Tailwind dots
 
       const displayContent =
         expanded || content.length <= MAX_LENGTH

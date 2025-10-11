@@ -12,7 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input"; // use shadcn/ui Input
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/ui/use-toast";
 
 interface ChatItem {
   id: string;       // mongo _id
@@ -30,6 +31,7 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
   const [chats, setChats] = useState<ChatItem[]>([]);
   const [editingChatId, setEditingChatId] = useState<string | null>(null);
   const [editedTitle, setEditedTitle] = useState("");
+  const { toast } = useToast();
 
   // Fetch chats from server
   useEffect(() => {
@@ -46,19 +48,24 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
               typeof c.title === "string"
                 ? c.title
                 : c.title
-                  ? JSON.stringify(c.title)
-                  : "Untitled Chat",
+                ? JSON.stringify(c.title)
+                : "Untitled Chat",
             timestamp: new Date(c.created_on).toLocaleString(),
           }));
           setChats(formatted);
         }
       } catch (err) {
         console.error("Failed to fetch chats:", err);
+        toast({
+          title: "Error",
+          description: "Failed to fetch chats",
+          variant: "destructive",
+        });
       }
     };
 
     fetchChats();
-  }, []);
+  }, [toast]);
 
   // Save edited title to server
   const saveTitle = async (chatId: string) => {
@@ -77,16 +84,64 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
             chat.chatId === chatId ? { ...chat, title: editedTitle } : chat
           )
         );
+        toast({
+          title: "Success",
+          description: "Chat title updated successfully",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: result.message || "Failed to update chat title",
+          variant: "destructive",
+        });
       }
     } catch (err) {
       console.error("Failed to update chat title:", err);
+      toast({
+        title: "Error",
+        description: "Something went wrong while updating chat title",
+        variant: "destructive",
+      });
     } finally {
       setEditingChatId(null);
       setEditedTitle("");
     }
   };
 
-  const deleteChat = async (chatId: string) => {
+  // Delete confirmation with toast
+  const confirmDeleteChat = (chatId: string) => {
+    toast({
+      title: "Confirm Deletion",
+      description: "Are you sure you want to delete this chat?",
+      action: (
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              toast({
+                title: "Cancelled",
+                description: "Chat deletion cancelled",
+              });
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            onClick={() => handleDelete(chatId)}
+          >
+            Delete
+          </Button>
+        </div>
+      ),
+      duration: 5000, // auto-close after 5s if no action
+    });
+  };
+
+  // Actual delete call
+  const handleDelete = async (chatId: string) => {
     try {
       const res = await fetch(`http://localhost:8080/langGPT/delete/${chatId}`, {
         method: "DELETE",
@@ -95,18 +150,29 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
       const result = await res.json();
 
       if (result.success) {
-        // remove from local state
         setChats((prev) => prev.filter((chat) => chat.chatId !== chatId));
-        // if the deleted chat was open, reset selection
         onSelectChat("");
+        toast({
+          title: "Deleted",
+          description: "Chat deleted successfully",
+        });
       } else {
         console.error("Failed to delete chat:", result.message);
+        toast({
+          title: "Error",
+          description: result.message || "Failed to delete chat",
+          variant: "destructive",
+        });
       }
     } catch (err) {
       console.error("Error deleting chat:", err);
+      toast({
+        title: "Error",
+        description: "Something went wrong while deleting chat",
+        variant: "destructive",
+      });
     }
   };
-
 
   const SidebarContent = () => (
     <div className="flex h-full flex-col bg-sidebar">
@@ -123,13 +189,13 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
       </div>
 
       {/* Chat History */}
-      <ScrollArea className="flex-1 p-2">
+      <div className="flex-1 p-2 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent hover:scrollbar-thumb-gray-400 scrollbar-thumb-rounded-full scrollbar-w-1">
         <div className="space-y-1">
           {chats.map((chat) => (
             <div
               key={chat.id}
               className="group flex items-center justify-between rounded-lg p-3 hover:bg-sidebar-accent/60 cursor-pointer transition-colors"
-              onClick={() => editingChatId ? null : onSelectChat(chat.chatId)}
+              onClick={() => (editingChatId ? null : onSelectChat(chat.chatId))}
             >
               <div className="flex-1 min-w-0">
                 {editingChatId === chat.chatId ? (
@@ -196,8 +262,8 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
                   size="sm"
                   className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
                   onClick={(e) => {
-                    e.stopPropagation(); 
-                    deleteChat(chat.chatId);
+                    e.stopPropagation();
+                    confirmDeleteChat(chat.chatId);
                   }}
                 >
                   <Trash2 className="h-3 w-3" />
@@ -206,7 +272,7 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
             </div>
           ))}
         </div>
-      </ScrollArea>
+      </div>
 
       {/* Footer - User Menu */}
       <div className="p-4 border-t border-sidebar-border">
@@ -232,7 +298,7 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
             <DropdownMenuItem>🔧 Settings</DropdownMenuItem>
             <DropdownMenuItem>📞 Support</DropdownMenuItem>
             <DropdownMenuItem>🚀 Upgrade</DropdownMenuItem>
-            <DropdownMenuItem>🤝 Contribute</DropdownMenuItem>
+            <DropdownMenuItem>🌍 Contribute</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-destructive">Logout</DropdownMenuItem>
           </DropdownMenuContent>

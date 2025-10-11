@@ -66,7 +66,7 @@ const Chat = () => {
   const [state, dispatch] = useReducer(messagesReducer, {
     messages: [
       {
-        id: "welcome",
+        id: `welcome-${Date.now()}`,
         role: "assistant",
         type: "text",
         content: "Hello! I'm LangGPT, your AI assistant. How can I help you today?",
@@ -80,46 +80,77 @@ const Chat = () => {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // 🔹 Fetch messages for a selected chat
+  // Generate unique ID
+  const generateUniqueId = () =>
+    `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+  // Fetch messages for a selected chat
   useEffect(() => {
     const fetchMessages = async () => {
       if (!chatId || chatId === "new") {
-        dispatch({
-          type: "SET_MESSAGES",
-          messages: [
-            {
-              id: "welcome",
-              role: "assistant",
-              type: "text",
-              content: "Hello! I'm LangGPT, your AI assistant. How can I help you today?",
-              timestamp: new Date().toLocaleTimeString(),
-            },
-          ],
-        });
+        if (state.messages.length <= 1) {
+          dispatch({
+            type: "SET_MESSAGES",
+            messages: [
+              {
+                id: generateUniqueId(),
+                role: "assistant",
+                type: "text",
+                content:
+                  "Hello! I'm LangGPT, your AI assistant. How can I help you today?",
+                timestamp: new Date().toLocaleTimeString(),
+              },
+            ],
+          });
+        }
         return;
       }
 
       try {
+        console.log("Fetching messages for chatId:", chatId);
         const res = await fetch(`http://localhost:8080/langGPT/${chatId}`);
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
         const result = await res.json();
-
+        console.log("API Response:", result);
         if (result.success && Array.isArray(result.data)) {
           const formatted: Message[] = result.data.map((msg: any) => ({
-            id: msg.id,
+            id: msg.id || generateUniqueId(),
             role: msg.role === "user" ? "user" : "assistant",
             type: msg.type || "text",
             content: msg.content || "No content",
             timestamp: msg.created_on || new Date().toLocaleTimeString(),
           }));
           dispatch({ type: "SET_MESSAGES", messages: formatted });
+        } else {
+          throw new Error("Invalid API response format");
         }
       } catch (err) {
         console.error("Failed to fetch messages:", err);
+        dispatch({
+          type: "SET_MESSAGES",
+          messages: [
+            {
+              id: generateUniqueId(),
+              role: "assistant",
+              type: "text",
+              content:
+                "Failed to load chat history. Please check your connection or try again.",
+              timestamp: new Date().toLocaleTimeString(),
+            },
+          ],
+        });
       }
     };
 
     fetchMessages();
-  }, [chatId]);
+  }, [chatId, state.messages.length]);
+
+  // Log messages for debugging
+  useEffect(() => {
+    console.log("Current Messages State:", state.messages);
+  }, [state.messages]);
 
   const handleSendMessage = async (
     content: string | { type: "file"; url: string; name: string },
@@ -129,7 +160,7 @@ const Chat = () => {
 
     if (typeof content === "string") {
       userMessage = {
-        id: Date.now().toString(),
+        id: generateUniqueId(),
         role: "user",
         type: "text",
         content,
@@ -142,7 +173,7 @@ const Chat = () => {
       const isPdf = extension === "pdf";
 
       userMessage = {
-        id: Date.now().toString(),
+        id: generateUniqueId(),
         role: "user",
         type: "file",
         name: fileName,
@@ -157,6 +188,7 @@ const Chat = () => {
       };
     }
 
+    // Add user message immediately
     dispatch({ type: "ADD_MESSAGE", message: userMessage });
 
     if (typeof content === "string") {
@@ -169,13 +201,22 @@ const Chat = () => {
       const abortController = new AbortController();
       abortControllerRef.current = abortController;
 
-      let assistantMessage: Message | null = null;
+      // Add placeholder assistant message immediately
+      const placeholderId = generateUniqueId();
+      const assistantMessage: Message = {
+        id: placeholderId,
+        role: "assistant",
+        type: "text",
+        content: "……", // animated dots
+        timestamp: new Date().toLocaleTimeString(),
+      };
+      dispatch({ type: "ADD_MESSAGE", message: assistantMessage });
 
       try {
         const isStream = gptInfo.mode === "RAG";
         const endpoint =
           tool &&
-          ["Search", "Weather", "Time", "Mail", "Calendar", "Meet", "ATS"].includes(tool)
+          ["Search", "Weather", "Time", "Mail", "Calendar", "Meet", "Job"].includes(tool)
             ? "http://localhost:8080/langGPT/tools"
             : "http://localhost:8080/langGPT/chat";
 
@@ -201,17 +242,8 @@ const Chat = () => {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
 
-        assistantMessage = {
-          id: (Date.now() + Math.random()).toString(),
-          role: "assistant",
-          type: "text",
-          content: isStream ? "" : ".....",
-          timestamp: new Date().toLocaleTimeString(),
-        };
-
-        dispatch({ type: "ADD_MESSAGE", message: assistantMessage });
-
         const result = await response.json();
+        console.log("Send Message Response:", result);
 
         if (!result.success) {
           throw new Error(result.message || "API request failed");
@@ -220,25 +252,24 @@ const Chat = () => {
         const contentResp =
           typeof result.data === "string" ? result.data : "No response data received";
 
+        // Update placeholder with final response
         dispatch({
           type: "UPDATE_MESSAGE",
-          id: assistantMessage.id,
+          id: placeholderId,
           content: contentResp,
         });
 
         if (!chatId && result.chatId) {
-          setChatId(result.chatId); // store for future messages
+          setChatId(result.chatId);
         }
       } catch (error: any) {
-        if (assistantMessage) {
-          dispatch({ type: "REMOVE_MESSAGE", id: assistantMessage.id });
-        }
+        dispatch({ type: "REMOVE_MESSAGE", id: placeholderId });
 
         if (error.name !== "AbortError") {
           dispatch({
             type: "ADD_MESSAGE",
             message: {
-              id: (Date.now() + Math.random()).toString(),
+              id: generateUniqueId(),
               role: "assistant",
               type: "text",
               content: "Error connecting to server. Please try again.",
@@ -260,7 +291,7 @@ const Chat = () => {
     }
   };
 
-  // 🔹 auto-scroll
+  // Auto-scroll
   useEffect(() => {
     if (scrollAreaRef.current) {
       const scrollContainer = scrollAreaRef.current.querySelector(
@@ -275,7 +306,7 @@ const Chat = () => {
     }
   }, [state.messages, state.updateCount]);
 
-  // cleanup abort
+  // Cleanup abort
   useEffect(() => {
     return () => {
       if (abortControllerRef.current) {
@@ -284,7 +315,7 @@ const Chat = () => {
     };
   }, []);
 
-  // cleanup blobs
+  // Cleanup blobs
   useEffect(() => {
     return () => {
       state.messages.forEach((msg) => {
@@ -297,8 +328,7 @@ const Chat = () => {
 
   return (
     <div className="flex h-screen bg-chat-bg">
-      <ChatSidebar isMobile={isMobile} onSelectChat={setChatId} />
-
+      {!isMobile && <ChatSidebar isMobile={isMobile} onSelectChat={setChatId} />}
       <div className="flex-1 flex flex-col">
         {/* Header */}
         <div className="border-b border-chat-border bg-background/95 p-3 flex items-center justify-start">
@@ -325,11 +355,17 @@ const Chat = () => {
         </div>
 
         {/* Messages */}
-        <ScrollArea className="flex-1" ref={scrollAreaRef}>
-          <div className="max-w-4xl mx-auto">
-            {state.messages.map((message) => (
-              <ChatMessage key={message.id} message={message} />
-            ))}
+        <ScrollArea className="flex-1 h-full" ref={scrollAreaRef}>
+          <div className="max-w-4xl mx-auto p-4">
+            {state.messages.length === 0 ? (
+              <div className="text-center text-muted-foreground">
+                No messages to display.
+              </div>
+            ) : (
+              state.messages.map((message) => (
+                <ChatMessage key={message.id} message={message} />
+              ))
+            )}
           </div>
         </ScrollArea>
 

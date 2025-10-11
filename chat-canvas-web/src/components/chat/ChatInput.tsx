@@ -64,11 +64,11 @@ const ChatInput = ({
           if (xhr.status === 200) {
             try {
               const data = JSON.parse(xhr.responseText);
+              console.log("File Upload Response:", data); // Debug log
               if (data.success) {
                 const finalUrl = data.fileUrl || localFileUrl;
                 const finalName = data.fileName || fileName;
 
-                // store file for later sending
                 setUploadedFiles((prev) => [
                   ...prev,
                   { name: finalName, url: finalUrl },
@@ -257,8 +257,8 @@ const ChatInput = ({
               <DropdownMenuItem onClick={() => setGPTInfo("tool", "Search")}>
                 🛜 Search
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setGPTInfo("tool", "ATS")}>
-                📒 ATS
+              <DropdownMenuItem onClick={() => setGPTInfo("tool", "Job")}>
+                ⌚ Scheduler
               </DropdownMenuItem>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>🛠 Tools</DropdownMenuSubTrigger>
