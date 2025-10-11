@@ -1,6 +1,8 @@
 import axios from 'axios';
 import React, { useState, useEffect, createContext, ReactNode } from 'react';
 import { API_ENDPOINTS } from '../../lib/config';
+import { ToastContainer, toast } from 'react-toastify';
+
 
 interface AuthContextType {
     isAuthenticated: boolean;
@@ -30,9 +32,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         axios
             .get(authUrl, { withCredentials: true })
             .then((res) => {
+                console.log('res.data?.status',res.data?.status);
+                
                 if (res.data?.status?.toUpperCase() === 'SUCCESS') {
                     setIsAuthenticated(true);
                 } else {
+                    toast.warn('Kindly Login for accessing application !!')
                     setIsAuthenticated(false);
                 }
             })

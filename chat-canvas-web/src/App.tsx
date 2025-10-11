@@ -10,6 +10,8 @@ import SignUp from "./pages/signUp";
 import Login from "./pages/login";
 import ForgotPassword from "./pages/forgot-password";
 import ResetPassword from "./pages/reset_password";
+import Logout from "./pages/logout";
+import ProtectedRoutes from "./components/custom/protectedRoutes";
 
 const queryClient = new QueryClient();
 
@@ -21,12 +23,16 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/home" element={<Index />} />
+            <Route element={<ProtectedRoutes />}>
+              <Route path="/" element={<Index />} />
+              <Route path="/home" element={<Index />} />
+              {/* add other protected routes here */}
+            </Route>
             <Route path="/signup" element={<SignUp />} />
             <Route path="/login" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
+            <Route path="/logout" element={<Logout />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

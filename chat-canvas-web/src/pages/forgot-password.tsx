@@ -9,6 +9,7 @@ interface ForgotPasswordData {
   userName: string;
   emailId: string;
   mobileNumber: string;
+  resetType: string;
 }
 
 const ForgotPassword: React.FC = () => {
@@ -20,6 +21,7 @@ const ForgotPassword: React.FC = () => {
     userName: "",
     emailId: "",
     mobileNumber: "",
+    resetType: "mail"
   });
 
   const updateFieldValue = (e: ChangeEvent<HTMLInputElement>) => {
@@ -44,7 +46,7 @@ const ForgotPassword: React.FC = () => {
 
       if (res.data.status === 200) {
         toast.success("Password reset email sent successfully!");
-        setTimeout(() => navigate("/reset-password"), 2000);
+        // setTimeout(() => navigate("/reset-password"), 2000);
       } else {
         toast.error("Failed to send reset email");
       }

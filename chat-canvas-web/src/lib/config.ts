@@ -22,10 +22,11 @@ export const API_ENDPOINTS = {
   UPLOAD_DOCUMENT: () => `${getServerUrl()}/langGPT/RAG/uploadDocument`,
   
   // Authentication endpoints
-  AUTH_LOGIN: () => `${getServerUrl()}/chatApp/auth/login`,
-  AUTH_SIGNUP: () => `${getServerUrl()}/chatApp/auth/signup`,
-  AUTH_FORGOT_PASSWORD: () => `${getServerUrl()}/chatApp/auth/forgot-password`,
-  AUTH_RESET_PASSWORD: () => `${getServerUrl()}/chatApp/auth/reset-password`,
+  AUTH_LOGIN: () => `${getServerUrl()}/langGPT/auth/login`,
+  AUTH_SIGNUP: () => `${getServerUrl()}/langGPT/auth/signup`,
+  AUTH_FORGOT_PASSWORD: () => `${getServerUrl()}/langGPT/auth/forgot-password`,
+  AUTH_RESET_PASSWORD: () => `${getServerUrl()}/langGPT/auth/reset-password`,
+  VERIFY_RESET_TOKEN: () => `${getServerUrl()}/langGPT/auth/verify-token`,
   AUTH_CHECK: () => `${getServerUrl()}/protectedRoutes/authCheck`,
   AUTH_GOOGLE: () => `${getServerUrl()}/auth/google`,
   AUTH_GITHUB: () => `${getServerUrl()}/github/auth`,

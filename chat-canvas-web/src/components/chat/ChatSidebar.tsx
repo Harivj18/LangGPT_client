@@ -15,7 +15,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
-
+import { useNavigate } from "react-router-dom";
 interface ChatItem {
   id: string;       // mongo _id
   chatId: string;   // real chatId to be used
@@ -33,6 +33,7 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
   const [editingChatId, setEditingChatId] = useState<string | null>(null);
   const [editedTitle, setEditedTitle] = useState("");
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   // Fetch chats from server
   useEffect(() => {
@@ -49,8 +50,8 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
               typeof c.title === "string"
                 ? c.title
                 : c.title
-                ? JSON.stringify(c.title)
-                : "Untitled Chat",
+                  ? JSON.stringify(c.title)
+                  : "Untitled Chat",
             timestamp: new Date(c.created_on).toLocaleString(),
           }));
           setChats(formatted);
@@ -301,7 +302,12 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
             <DropdownMenuItem>🚀 Upgrade</DropdownMenuItem>
             <DropdownMenuItem>🌍 Contribute</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive">Logout</DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive cursor-pointer"
+              onClick={() => navigate("/logout")}
+            >
+              Logout
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

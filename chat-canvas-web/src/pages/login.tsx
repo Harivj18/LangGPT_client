@@ -6,6 +6,7 @@ import { AuthContext } from "../components/custom/AuthContext";
 import Spinner from "../components/custom/Spinner";
 import { API_ENDPOINTS } from "../lib/config";
 
+
 interface UserInfo {
   userName: string;
   password: string;
@@ -22,6 +23,9 @@ const Login: React.FC = () => {
     userName: "",
     password: "",
   });
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+
+  const togglePassword = () => setShowPassword(prev => !prev);
 
   const createAccount = () => navigate("/signup");
 
@@ -78,7 +82,7 @@ const Login: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white relative overflow-hidden">
       <ToastContainer />
-      
+
       {/* Animated Background Elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
@@ -189,18 +193,38 @@ const Login: React.FC = () => {
                     <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     <div className="relative">
                       <input
-                        type="password"
+                        type={showPassword ? "text" : "password"}
                         placeholder="Password"
                         name="password"
                         value={userInfo.password}
                         onChange={updateInfo}
                         className="w-full px-12 py-4 bg-white/10 border border-white/20 rounded-xl focus:ring-2 focus:ring-purple-400 focus:outline-none placeholder-gray-400 text-white backdrop-blur-sm transition-all duration-300 hover:bg-white/15"
                       />
+                      {/* Left icon */}
                       <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
                         </svg>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={togglePassword}
+                        className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                      >
+                        {showPassword ? (
+                          // Eye Slash Icon
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-5 0-9-4-9-7s4-7 9-7c1.657 0 3.18.507 4.375 1.375M15 15l5 5m-5-5l-5-5" />
+                          </svg>
+                        ) : (
+                          // Eye Icon
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        )}
+                      </button>
                     </div>
                   </div>
 
