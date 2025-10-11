@@ -1,6 +1,10 @@
 import React from 'react';
 
-const Spinner = ({ loaderMsg }) => {
+interface SpinnerProps {
+  loaderMsg: string;
+}
+
+const Spinner: React.FC<SpinnerProps> = ({ loaderMsg }) => {
   return (
     <div className="flex justify-center items-center h-screen w-screen bg-gradient-to-br from-blue-500 to-purple-600 text-white">
       <div className="relative">

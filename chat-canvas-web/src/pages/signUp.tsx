@@ -3,6 +3,7 @@ import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import "react-toastify/dist/ReactToastify.css";
+import { API_ENDPOINTS } from "../lib/config";
 
 interface UserInfo {
   userName: string;
@@ -18,7 +19,7 @@ interface UserInfo {
 
 const SignUp: React.FC = () => {
   const navigate = useNavigate();
-  const apiUrl = `${import.meta.env.VITE_SERVER_URL}/chatApp/auth/signup`;
+  const apiUrl = API_ENDPOINTS.AUTH_SIGNUP();
 
   const [userInfo, setUserInfo] = useState<UserInfo>({
     userName: "",

@@ -12,6 +12,7 @@ import {
 import { Send, Square, Plus, X } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useGPTInfo } from "@/hooks/useGPTInfo";
+import { API_ENDPOINTS } from "@/lib/config";
 
 interface ChatInputProps {
   onSendMessage: (
@@ -48,7 +49,7 @@ const ChatInput = ({
 
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        xhr.open("POST", "http://localhost:8080/langGPT/RAG/uploadDocument");
+        xhr.open("POST", API_ENDPOINTS.UPLOAD_DOCUMENT());
 
         const formData = new FormData();
         formData.append("file", file);

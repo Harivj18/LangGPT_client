@@ -1,13 +1,30 @@
 import axios from 'axios';
-import React, { useState, useEffect, createContext } from 'react';
+import React, { useState, useEffect, createContext, ReactNode } from 'react';
+import { API_ENDPOINTS } from '../../lib/config';
 
-export const AuthContext = createContext();
+interface AuthContextType {
+    isAuthenticated: boolean;
+    setIsAuthenticated: (value: boolean) => void;
+    loading: boolean;
+}
 
-export const AuthProvider = ({ children }) => {
+const AuthContext = createContext<AuthContextType>({
+    isAuthenticated: false,
+    setIsAuthenticated: () => {},
+    loading: false
+});
+
+export { AuthContext };
+
+interface AuthProviderProps {
+    children: ReactNode;
+}
+
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [loading, setLoading] = useState(true); // New loading state
+    const [loading, setLoading] = useState(true);
 
-    const authUrl = `${process.env.REACT_APP_SERVER_URL}/protectedRoutes/authCheck`;
+    const authUrl = API_ENDPOINTS.AUTH_CHECK();
 
     useEffect(() => {
         axios

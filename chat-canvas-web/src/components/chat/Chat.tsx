@@ -13,6 +13,7 @@ import ChatMessage from "./ChatMessage";
 import ChatInput from "./ChatInput";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useGPTInfo } from "@/hooks/useGPTInfo";
+import { API_ENDPOINTS } from "@/lib/config";
 import type { Message } from "./ChatMessage";
 
 interface MessagesState {
@@ -108,7 +109,7 @@ const Chat = () => {
 
       try {
         console.log("Fetching messages for chatId:", chatId);
-        const res = await fetch(`http://localhost:8080/langGPT/${chatId}`);
+        const res = await fetch(API_ENDPOINTS.CHAT(chatId));
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
         }
@@ -217,8 +218,8 @@ const Chat = () => {
         const endpoint =
           tool &&
           ["Search", "Weather", "Time", "Mail", "Calendar", "Meet", "Job"].includes(tool)
-            ? "http://localhost:8080/langGPT/tools"
-            : "http://localhost:8080/langGPT/chat";
+            ? API_ENDPOINTS.CHAT_TOOLS()
+            : API_ENDPOINTS.CHAT_MESSAGE();
 
         const headers = {
           "Content-Type": "application/json",

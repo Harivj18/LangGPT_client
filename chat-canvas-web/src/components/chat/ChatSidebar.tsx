@@ -3,6 +3,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { MessageSquarePlus, Menu, Trash2, Edit3, User, Check, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
+import { API_ENDPOINTS } from "@/lib/config";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,7 +38,7 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
   useEffect(() => {
     const fetchChats = async () => {
       try {
-        const res = await fetch("http://localhost:8080/langGPT/titles/list");
+        const res = await fetch(API_ENDPOINTS.CHAT_LIST());
         const result = await res.json();
 
         if (result.success && Array.isArray(result.data)) {
@@ -70,7 +71,7 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
   // Save edited title to server
   const saveTitle = async (chatId: string) => {
     try {
-      const res = await fetch(`http://localhost:8080/langGPT/edit/${chatId}/title`, {
+      const res = await fetch(API_ENDPOINTS.EDIT_TITLE(chatId), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ chatId, title: editedTitle }),
@@ -143,7 +144,7 @@ const ChatSidebar = ({ isMobile = false, onSelectChat }: ChatSidebarProps) => {
   // Actual delete call
   const handleDelete = async (chatId: string) => {
     try {
-      const res = await fetch(`http://localhost:8080/langGPT/delete/${chatId}`, {
+      const res = await fetch(API_ENDPOINTS.DELETE_CHAT(chatId), {
         method: "DELETE",
       });
 
